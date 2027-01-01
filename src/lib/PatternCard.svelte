@@ -2,7 +2,13 @@
 	import { tick } from 'svelte';
 	import type { Pattern } from '#lib/patterns.ts';
 
-	let { pattern }: { pattern: Pattern } = $props();
+	interface Props {
+		pattern: Pattern;
+		/** Called when an answer has been checked. */
+		oncheck?: () => void;
+	}
+
+	let { pattern, oncheck }: Props = $props();
 
 	let answer = $state('');
 	let flipped = $state(false);
@@ -24,6 +30,12 @@
 		flipped = true;
 		await tick();
 		back.focus({ preventScroll: true });
+		oncheck?.();
+	}
+
+	/** Whether the answer was correct, or undefined if it hasn't been checked. */
+	export function getResult() {
+		return flipped ? correct : undefined;
 	}
 
 	export function reset() {

@@ -1,10 +1,29 @@
 <script lang="ts">
 	import GupRange from '#lib/GupRange.svelte';
 	import PatternCard from '#lib/PatternCard.svelte';
+	import ResultDialog from '#lib/ResultDialog.svelte';
 	import { patterns } from '#lib/patterns.ts';
 
 	let cards: PatternCard[] = $state([]);
 	let thumbs: [number, number] = $state([0, patterns.length - 1]);
+
+	let from = $derived(Math.min(...thumbs));
+	let to = $derived(Math.max(...thumbs));
+
+	let resultDialog: ResultDialog;
+	let resultTimer: ReturnType<typeof setTimeout> | undefined;
+
+	function scheduleResult() {
+		clearTimeout(resultTimer);
+		// Lets the last card finish turning before the dialog covers it.
+		resultTimer = setTimeout(showResultIfDone, 900);
+	}
+
+	function showResultIfDone() {
+		const results = cards.slice(from, to + 1).map((card) => card.getResult());
+		if (results.includes(undefined)) return;
+		resultDialog.show(results.filter(Boolean).length, results.length);
+	}
 
 	function resetAll() {
 		for (const card of cards) card.reset();
@@ -24,14 +43,16 @@
 	<div class="grid">
 		{#each patterns as pattern, i (pattern.name)}
 			<!-- Hidden rather than removed, so answers are kept when the range changes. -->
-			<div hidden={i < Math.min(...thumbs) || i > Math.max(...thumbs)}>
-				<PatternCard {pattern} bind:this={cards[i]} />
+			<div hidden={i < from || i > to}>
+				<PatternCard {pattern} oncheck={scheduleResult} bind:this={cards[i]} />
 			</div>
 		{/each}
 	</div>
 
 	<button type="button" onclick={resetAll}>Nullstill</button>
 </main>
+
+<ResultDialog bind:this={resultDialog} onreset={resetAll} />
 
 <style>
 	:global(:root) {
