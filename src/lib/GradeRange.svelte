@@ -1,21 +1,21 @@
 <script lang="ts">
-	import { patterns } from '#lib/patterns.ts';
+	import { grades } from '#lib/patterns.ts';
 
 	interface Props {
-		/** Positions of the two thumbs, as indexes in `patterns`. They may cross each other. */
+		/** Positions of the two thumbs, as indexes in `grades`. They may cross each other. */
 		thumbs: [number, number];
 	}
 
 	let { thumbs = $bindable() }: Props = $props();
 
-	const last = patterns.length - 1;
+	const last = grades.length - 1;
 	let from = $derived(Math.min(...thumbs));
 	let to = $derived(Math.max(...thumbs));
 </script>
 
 <fieldset>
 	<legend>
-		Vis {from === to ? patterns[from].gup : `${patterns[from].gup} til ${patterns[to].gup}`}
+		Vis {from === to ? grades[from] : `${grades[from]} til ${grades[to]}`}
 	</legend>
 
 	<div class="slider" style:--from={from / last} style:--to={to / last}>
@@ -26,14 +26,14 @@
 				max={last}
 				bind:value={thumbs[i]}
 				aria-label={thumb < thumbs[1 - i] || (thumb === thumbs[1 - i] && i === 0) ? 'Fra' : 'Til'}
-				aria-valuetext={patterns[thumb].gup}
+				aria-valuetext={grades[thumb]}
 			/>
 		{/each}
 	</div>
 
 	<div class="labels" aria-hidden="true">
-		{#each patterns as pattern, i (pattern.name)}
-			<span class={{ selected: i >= from && i <= to }}>{parseInt(pattern.gup)}</span>
+		{#each grades as grade, i (grade)}
+			<span class={{ selected: i >= from && i <= to }}>{parseInt(grade)}</span>
 		{/each}
 	</div>
 </fieldset>
@@ -42,7 +42,7 @@
 	fieldset {
 		--thumb: 1.5rem;
 		min-width: 0;
-		max-width: 28rem;
+		max-width: 36rem;
 		margin: 0 0 1.5rem;
 		padding: 0;
 		border: 0;

@@ -15,6 +15,7 @@
 	// Kept apart from `answer` so the border doesn't change while the card turns back.
 	let correct = $state(false);
 
+	const romanNumerals = ['I', 'II', 'III', 'IV', 'V'];
 	const hintId = $props.id();
 
 	let input: HTMLInputElement;
@@ -50,6 +51,15 @@
 	}
 </script>
 
+{#snippet beltMarking()}
+	{#if pattern.tape}
+		<span class="tape" style:background="var(--belt-{pattern.tape})"></span>
+	{/if}
+	{#if pattern.belt === 'black'}
+		<span class="degree" aria-hidden="true">{romanNumerals[parseInt(pattern.grade) - 1]}</span>
+	{/if}
+{/snippet}
+
 <div
 	class="card"
 	style:--belt="var(--belt-{pattern.belt})"
@@ -61,9 +71,7 @@
 			inert={flipped}
 			onsubmit={check}
 		>
-			{#if pattern.tape}
-				<span class="tape" style:background="var(--belt-{pattern.tape})"></span>
-			{/if}
+			{@render beltMarking()}
 			<!-- Covers the whole card, so a click anywhere outside the input checks the answer. -->
 			<button class="cover" aria-label="Sjekk svaret for {pattern.name}"></button>
 			<h2>{pattern.name}</h2>
@@ -79,7 +87,7 @@
 				autocomplete="off"
 				aria-label="Antall bevegelser i {pattern.name}"
 			/>
-			<p>{pattern.gup}</p>
+			<p>{pattern.grade}</p>
 			{#if pattern.hint}
 				<button
 					type="button"
@@ -98,14 +106,12 @@
 			inert={!flipped}
 			onclick={retry}
 		>
-			{#if pattern.tape}
-				<span class="tape" style:background="var(--belt-{pattern.tape})"></span>
-			{/if}
+			{@render beltMarking()}
 			<span class="sr-only">{correct ? 'Riktig.' : 'Feil.'}</span>
 			<span class="name">{pattern.name}</span>
 			<span class="movements">{pattern.movements}</span>
 			<span class="sr-only">bevegelser</span>
-			<span class="gup">{pattern.gup}</span>
+			<span class="grade">{pattern.grade}</span>
 			<span class="sr-only">Prøv igjen</span>
 		</button>
 	</div>
@@ -150,6 +156,18 @@
 		inset-block: 0;
 		right: 1.25rem;
 		width: 0.9rem;
+	}
+
+	.degree {
+		position: absolute;
+		top: 1rem;
+		right: 1.25rem;
+		color: var(--belt-yellow);
+		font-family: Georgia, 'Times New Roman', serif;
+		font-size: 2rem;
+		font-weight: 700;
+		line-height: 1;
+		pointer-events: none;
 	}
 
 	.hint-button {

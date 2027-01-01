@@ -1,14 +1,20 @@
 <script lang="ts">
-	import GupRange from '#lib/GupRange.svelte';
+	import GradeRange from '#lib/GradeRange.svelte';
 	import PatternCard from '#lib/PatternCard.svelte';
 	import ResultDialog from '#lib/ResultDialog.svelte';
-	import { patterns } from '#lib/patterns.ts';
+	import { grades, patterns, type Pattern } from '#lib/patterns.ts';
 
 	let cards: PatternCard[] = $state([]);
-	let thumbs: [number, number] = $state([0, patterns.length - 1]);
+	// Shows the color belts by default.
+	let thumbs: [number, number] = $state([0, grades.indexOf('1. gup')]);
 
 	let from = $derived(Math.min(...thumbs));
 	let to = $derived(Math.max(...thumbs));
+
+	function isShown(pattern: Pattern) {
+		const index = grades.indexOf(pattern.grade);
+		return index >= from && index <= to;
+	}
 
 	let resultDialog: ResultDialog;
 	let resultTimer: ReturnType<typeof setTimeout> | undefined;
@@ -20,7 +26,7 @@
 	}
 
 	function showResultIfDone() {
-		const results = cards.slice(from, to + 1).map((card) => card.getResult());
+		const results = cards.filter((_, i) => isShown(patterns[i])).map((card) => card.getResult());
 		if (results.includes(undefined)) return;
 		resultDialog.show(results.filter(Boolean).length, results.length);
 	}
@@ -38,12 +44,12 @@
 	<h1>Hvor mange bevegelser?</h1>
 	<p>Skriv inn antall bevegelser i hvert mønster, og klikk på kortet for å sjekke svaret.</p>
 
-	<GupRange bind:thumbs />
+	<GradeRange bind:thumbs />
 
 	<div class="grid">
 		{#each patterns as pattern, i (pattern.name)}
 			<!-- Hidden rather than removed, so answers are kept when the range changes. -->
-			<div hidden={i < from || i > to}>
+			<div hidden={!isShown(pattern)}>
 				<PatternCard {pattern} oncheck={scheduleResult} bind:this={cards[i]} />
 			</div>
 		{/each}
