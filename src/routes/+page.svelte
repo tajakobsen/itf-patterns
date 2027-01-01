@@ -1,0 +1,106 @@
+<script lang="ts">
+	import GupRange from '#lib/GupRange.svelte';
+	import PatternCard from '#lib/PatternCard.svelte';
+	import { patterns } from '#lib/patterns.ts';
+
+	let cards: PatternCard[] = $state([]);
+	let thumbs: [number, number] = $state([0, patterns.length - 1]);
+
+	function resetAll() {
+		for (const card of cards) card.reset();
+	}
+</script>
+
+<svelte:head>
+	<title>Bevegelser i ITF-mønstre</title>
+</svelte:head>
+
+<main>
+	<h1>Hvor mange bevegelser?</h1>
+	<p>Skriv inn antall bevegelser i hvert mønster, og klikk på kortet for å sjekke svaret.</p>
+
+	<GupRange bind:thumbs />
+
+	<div class="grid">
+		{#each patterns as pattern, i (pattern.name)}
+			<!-- Hidden rather than removed, so answers are kept when the range changes. -->
+			<div hidden={i < Math.min(...thumbs) || i > Math.max(...thumbs)}>
+				<PatternCard {pattern} bind:this={cards[i]} />
+			</div>
+		{/each}
+	</div>
+
+	<button type="button" onclick={resetAll}>Nullstill</button>
+</main>
+
+<style>
+	:global(:root) {
+		--belt-white: #fff;
+		--belt-yellow: #ffd21f;
+		--belt-green: #17803d;
+		--belt-blue: #1c4fb0;
+		--belt-red: #c81e2b;
+		--belt-black: #111;
+	}
+
+	:global(body) {
+		margin: 0;
+		background: #e4e7eb;
+		color: #1b1b1b;
+		font-family: system-ui, sans-serif;
+	}
+
+	main {
+		max-width: 56rem;
+		margin: 0 auto;
+		padding: 2rem 1rem;
+	}
+
+	h1 {
+		margin: 0 0 0.5rem;
+	}
+
+	p {
+		margin: 0 0 1.5rem;
+	}
+
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 1.25rem;
+	}
+
+	button {
+		display: block;
+		margin: 2rem auto 0;
+		padding: 0.75rem 2rem;
+		border: 0;
+		border-radius: 0.5rem;
+		background: #1b1b1b;
+		color: #fff;
+		font: inherit;
+		font-weight: 700;
+		cursor: pointer;
+	}
+
+	button:hover {
+		background: #3a3a3a;
+	}
+
+	button:focus-visible {
+		outline: 3px solid #1b1b1b;
+		outline-offset: 3px;
+	}
+
+	@media (max-width: 44rem) {
+		.grid {
+			grid-template-columns: repeat(2, 1fr);
+		}
+	}
+
+	@media (max-width: 26rem) {
+		.grid {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>
