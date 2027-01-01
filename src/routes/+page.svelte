@@ -49,7 +49,10 @@
 	<div class="grid">
 		{#each patterns as pattern, i (pattern.name)}
 			<!-- Hidden rather than removed, so answers are kept when the range changes. -->
-			<div hidden={!isShown(pattern)}>
+			<div
+				class={{ 'new-belt': pattern.belt !== patterns[i - 1]?.belt }}
+				hidden={!isShown(pattern)}
+			>
 				<PatternCard {pattern} oncheck={scheduleResult} bind:this={cards[i]} />
 			</div>
 		{/each}
@@ -122,6 +125,11 @@
 	@media (max-width: 44rem) {
 		.grid {
 			grid-template-columns: repeat(2, 1fr);
+		}
+
+		/* Starts each belt color on a new row, so cards of the same color sit side by side. */
+		.new-belt {
+			grid-column-start: 1;
 		}
 	}
 
