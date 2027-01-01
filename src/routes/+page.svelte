@@ -4,6 +4,13 @@
 	import ResultDialog from '#lib/ResultDialog.svelte';
 	import { grades, patterns, type Pattern } from '#lib/patterns.ts';
 
+	const title = 'Bevegelser i ITF-mønstre';
+	const description =
+		'Husker du antall bevegelser i mønstrene i ITF Taekwon-Do? Test deg selv fra 9. gup til 5. dan.';
+	// Social media needs full addresses, so these must change if the app moves.
+	const url = 'https://tajakobsen.github.io/itf-patterns/';
+	const image = `${url}social.png`;
+
 	let cards: PatternCard[] = $state([]);
 	// Shows the color belts by default.
 	let thumbs: [number, number] = $state([0, grades.indexOf('1. gup')]);
@@ -37,7 +44,23 @@
 </script>
 
 <svelte:head>
-	<title>Bevegelser i ITF-mønstre</title>
+	<title>{title}</title>
+	<meta name="description" content={description} />
+	<link rel="canonical" href={url} />
+
+	<meta property="og:type" content="website" />
+	<meta property="og:locale" content="nb_NO" />
+	<meta property="og:title" content={title} />
+	<meta property="og:description" content={description} />
+	<meta property="og:url" content={url} />
+	<meta property="og:image" content={image} />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
+	<meta
+		property="og:image:alt"
+		content="Hvor mange bevegelser? Belter i hvitt, gult, grønt, blått, rødt og svart."
+	/>
+	<meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
 
 <main>

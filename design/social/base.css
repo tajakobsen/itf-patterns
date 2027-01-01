@@ -1,0 +1,4 @@
+:root { --white:#fff; --yellow:#ffd21f; --green:#17803d; --blue:#1c4fb0; --red:#c81e2b; --black:#111; }
+* { box-sizing: border-box; margin: 0; }
+body { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #e4e7eb; color: #1b1b1b; font-family: Ubuntu, system-ui, sans-serif; }
+h1 { font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; }
